@@ -6,7 +6,16 @@ export function buildPersonal(input,bank){
  if(!Array.isArray(input)||input.length>30)throw Error('Maximum 30 cartes perso par salon.');
  const tags=new Set(bank.associationGroups.flatMap(g=>g.tags)),names=new Set();
  const profiles=input.map(p=>{if(!p||typeof p.name!=='string')throw Error('Nom de carte invalide.');const name=clean(p.name);if(!name||name.length>50||names.has(norm(name)))throw Error('Chaque carte doit avoir un nom unique de 1 à 50 caractères.');names.add(norm(name));if(!Array.isArray(p.tags)||!p.tags.length||p.tags.length>8||p.tags.some(t=>!tags.has(t)))throw Error('Choisis entre 1 et 8 traits proposés.');const imageUrl=clean(p.imageUrl||'');if(imageUrl){let url;try{url=new URL(imageUrl)}catch{throw Error('Lien d’image invalide.')}if(url.protocol!=='https:'||url.username||url.password||imageUrl.length>2048)throw Error('Utilise un lien d’image HTTPS.');}return{id:'private-'+randomBytes(12).toString('hex'),name,tags:[...new Set(p.tags)],imageUrl};});
- const cards=Object.fromEntries(profiles.map(p=>[p.id,{id:p.id,name:p.name,universe:'Carte du salon',category:'personal',image:p.imageUrl||imageFor(p.name),source:null}])),pairs=[],seen=new Set();
+ const cards=Object.fromEntries(profiles.map(p=>[p.id,{id:p.id,name:p.name,universe:'Les potes',category:'personal',image:p.imageUrl||imageFor(p.name),source:null}])),pairs=[],seen=new Set();
  for(const group of bank.associationGroups){const matching=profiles.filter(p=>p.tags.some(t=>group.tags.includes(t)));for(const p of matching){for(const other of [...group.characters,...matching.filter(x=>x!==p).map(x=>x.id)]){const key=[p.id,other].sort().join('|');if(seen.has(key))continue;seen.add(key);pairs.push({id:key,characters:[p.id,other],links:group.label.split(', '),kind:'personal'});}}}
  return{profiles,cards,pairs};
 }
+
+// Cartes du groupe, incluses dans chaque salon sans configuration.
+export const groupProfiles=[
+ {name:'Tom',tags:['gourmand','rond','provocateur']},
+ {name:'Aymerick',tags:['muscle','force']},
+ {name:'Romain',tags:['cheveux longs','postier','gaffe']},
+ {name:'Théo',tags:['professeur','gaffe']},
+ {name:'Imrane',tags:['humour noir','provocateur']}
+];
