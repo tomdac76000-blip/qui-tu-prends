@@ -1,9 +1,11 @@
+import {preciseClasseThemes} from './classe-themes.js';
 import {randomBytes,randomInt} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 const portraits=Object.values(JSON.parse(readFileSync(new URL('./mercato-content.json',import.meta.url))).characters).concat(Object.values(JSON.parse(readFileSync(new URL('./undercover-content.json',import.meta.url))).characters));
 const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const id=()=>randomBytes(18).toString('hex'),fail=m=>{throw Error(m);},clean=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
 export const themes=[...['Naruto','One Piece','Dragon Ball','Bleach','Jujutsu Kaisen','Demon Slayer','My Hero Academia','Hunter × Hunter','Pokémon','Marvel','DC','Star Wars','Disney','les jeux vidéo'].map(u=>({id:'power-'+normalize(u).replaceAll(' ','-'),label:'La puissance dans '+u,low:'Très faible',high:'Surpuissant'})),...['L’intelligence des personnages','La méchanceté des personnages','La richesse des personnages','Le courage des personnages','La vitesse des personnages','La popularité des personnages','La force physique des personnages','Le charisme des personnages','La loyauté des personnages','La maladresse des personnages','La chance des personnages','La capacité à survivre à une apocalypse'].map((label,i)=>({id:'trait-'+i,label,low:'Très peu',high:'Énormément'}))];
+themes.push(...preciseClasseThemes);
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
 function portrait(name){const key=normalize(name),exact=portraits.find(c=>normalize(c.name)===key);if(exact)return exact.image;const hits=portraits.filter(c=>normalize(c.name).split(' ').includes(key));return new Set(hits.map(c=>normalize(c.name))).size===1?hits[0].image:null;}
 export function installClasse(io){const ns=io.of('/classe'),rooms=new Map(),online=p=>p.sockets.size>0;

@@ -1,3 +1,4 @@
+import {installMieux} from './mieux-server.js';
 import { installPilules } from './pilules-server.js';
 import { installRanking, rankingCharacters } from './ranking-server.js';
 import { installPense } from './pense-server.js';
@@ -25,8 +26,10 @@ const categories = [];
 export function createGameServer({roundMs = 30000, tierMs = 60000, quizOptions = {}} = {}) {
   const app = express(), http = createServer(app), io = new Server(http, {maxHttpBufferSize: 64000});
   const rooms = new Map();
-  const pilules=installPilules(io), arcade=installArcade(io), skyjo=installSkyjo(io), quiz=installQuiz(io,quizOptions), undercover=installUndercover(io), perso=installPerso(io), mercato=installMercato(io), souffleur=installSouffleur(io), classe=installClasse(io), top100=installTop100(io), mais=installMais(io), relais=installRelais(io), pense=installPense(io), ranking=installRanking(io);
+  const mieux=installMieux(io), pilules=installPilules(io), arcade=installArcade(io), skyjo=installSkyjo(io), quiz=installQuiz(io,quizOptions), undercover=installUndercover(io), perso=installPerso(io), mercato=installMercato(io), souffleur=installSouffleur(io), classe=installClasse(io), top100=installTop100(io), mais=installMais(io), relais=installRelais(io), pense=installPense(io), ranking=installRanking(io);
   installQuizMedia(app);
+  app.get('/mieux',(_,res)=>res.sendFile(fileURLToPath(new URL('./mieux.html',import.meta.url))));
+  for(const f of ['mieux.js','mieux.css'])app.get('/'+f,(_,res)=>res.sendFile(fileURLToPath(new URL('./'+f,import.meta.url))));
   app.get('/pilules',(_,res)=>res.sendFile(fileURLToPath(new URL('./pilules.html',import.meta.url))));
   for(const f of ['pilules.js','pilules.css'])app.get('/'+f,(_,res)=>res.sendFile(fileURLToPath(new URL('./'+f,import.meta.url))));
   app.get('/ranking',(_,res)=>res.sendFile(fileURLToPath(new URL('./ranking.html',import.meta.url))));
@@ -173,7 +176,7 @@ export function createGameServer({roundMs = 30000, tierMs = 60000, quizOptions =
     socket.on('disconnect',()=>{clearInterval(rate);detach(socket);});
   });
   const cleanup=setInterval(()=>{for(const [code,r] of rooms)if(!connected(r).length&&Date.now()-r.touched>3600000){clearTimeout(r.timer);rooms.delete(code);}},60000);cleanup.unref();
-  return {app,http,io,rooms,pilules,arcade,skyjo,quiz,undercover,perso,mercato,souffleur,classe,top100,mais,relais,pense,ranking,close:()=>{pilules.close();ranking.close();pense.close();relais.close();mais.close();top100.close();souffleur.close();classe.close();mercato.close();perso.close();undercover.close();quiz.close();skyjo.close();arcade.close();clearInterval(cleanup);for(const r of rooms.values())clearTimeout(r.timer);io.close();http.close();}};
+  return {app,http,io,rooms,mieux,pilules,arcade,skyjo,quiz,undercover,perso,mercato,souffleur,classe,top100,mais,relais,pense,ranking,close:()=>{mieux.close();pilules.close();ranking.close();pense.close();relais.close();mais.close();top100.close();souffleur.close();classe.close();mercato.close();perso.close();undercover.close();quiz.close();skyjo.close();arcade.close();clearInterval(cleanup);for(const r of rooms.values())clearTimeout(r.timer);io.close();http.close();}};
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)) {const {http}=createGameServer();http.listen(Number(process.env.PORT)||3000,'0.0.0.0',()=>console.log('Qui tu prends ? prêt sur le port '+(process.env.PORT||3000)));}
 
